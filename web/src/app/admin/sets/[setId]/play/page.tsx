@@ -1,7 +1,8 @@
 "use client";
 
 import { use, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Loader2, Pencil, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, Loader2, Pencil, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -235,6 +236,12 @@ export default function AdminPlaySetPage({ params }: { params: Promise<{ setId: 
 
   return (
     <AdminShell title="Play / Preview Set">
+      <Link
+        href="/admin/sets"
+        className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
+        <ChevronLeft className="size-4" /> Back to sets
+      </Link>
       {isLoading && (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> Loading set...
