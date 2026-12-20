@@ -1,23 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { insertTableTemplate } from "@/lib/table-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
-import { insertImageMarker, splitInlineImages } from "@/lib/parse-inline-images";
+import { insertImageMarker } from "@/lib/parse-inline-images";
 import { uploadQuestionImageWithDimensions } from "@/lib/upload-question-image";
 import { ImageInsertButton } from "@/components/admin/image-insert-button";
 import { SimilarQuestionsWarning } from "@/components/admin/similar-questions-warning";
+import { TextareaWithInlinePreview } from "@/components/admin/textarea-with-inline-preview";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { MathText } from "@/components/quiz/math-text";
 import {
   useAdminCategories,
   useAdminLevels,
@@ -27,33 +25,6 @@ import {
 } from "@/lib/queries/admin/taxonomy";
 import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useCreateQuestion } from "@/lib/queries/admin/questions";
-
-/** Textarea for editable question/explanation text that may contain inline
- *  image markers. Images can't render inside a native <textarea>, so a
- *  rendered preview (same order as the raw text - top, middle, or bottom,
- *  wherever the marker sits) is shown directly beneath it inside the same
- *  bordered box, instead of a thumbnail strip floating outside it. */
-function TextareaWithInlinePreview({
-  text,
-  className,
-  ...props
-}: Omit<ComponentProps<typeof Textarea>, "value"> & { text: string }) {
-  const hasImage = useMemo(() => splitInlineImages(text).some((s) => s.type === "image"), [text]);
-  return (
-    <div className="overflow-hidden rounded-lg border border-input transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
-      <Textarea
-        {...props}
-        value={text}
-        className={cn("rounded-none border-0 focus-visible:border-0 focus-visible:ring-0", className)}
-      />
-      {hasImage && (
-        <div className="border-t border-input bg-muted/30 px-3.5 py-2.5 text-sm leading-relaxed">
-          <MathText text={text} />
-        </div>
-      )}
-    </div>
-  );
-}
 
 const LABELS = ["A", "B", "C", "D"] as const;
 const TRUE_FALSE_OPTIONS = [

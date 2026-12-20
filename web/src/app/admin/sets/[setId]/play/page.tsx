@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, Loader2, Pencil, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -8,9 +8,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { ImageInsertButton } from "@/components/admin/image-insert-button";
+import { TextareaWithInlinePreview } from "@/components/admin/textarea-with-inline-preview";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
+import { insertImageMarker } from "@/lib/parse-inline-images";
 import { uploadQuestionImageWithDimensions } from "@/lib/upload-question-image";
 import { cn } from "@/lib/utils";
 import type { Language } from "@/lib/i18n/language-context";
@@ -47,6 +48,19 @@ function QuickEditForm({
   const [explanationNe, setExplanationNe] = useState(q.explanationNe ?? "");
   const [imageUrl, setImageUrl] = useState(q.imageUrl);
   const [imageUploading, setImageUploading] = useState(false);
+  const enCursorRef = useRef<number | null>(null);
+  const neCursorRef = useRef<number | null>(null);
+  const explEnCursorRef = useRef<number | null>(null);
+  const explNeCursorRef = useRef<number | null>(null);
+
+  function insertIntoQuestionBoth(url: string, dims?: { width: number; height: number }) {
+    setQuestionNe((v) => insertImageMarker(v, neCursorRef.current ?? v.length, url, dims).text);
+    setQuestionEn((v) => insertImageMarker(v, enCursorRef.current ?? v.length, url, dims).text);
+  }
+  function insertIntoExplanationBoth(url: string, dims?: { width: number; height: number }) {
+    setExplanationNe((v) => insertImageMarker(v, explNeCursorRef.current ?? v.length, url, dims).text);
+    setExplanationEn((v) => insertImageMarker(v, explEnCursorRef.current ?? v.length, url, dims).text);
+  }
   const [optionsEn, setOptionsEn] = useState<Record<string, string>>(() => {
     const next: Record<string, string> = { A: "", B: "", C: "", D: "" };
     for (const o of q.options) next[o.label] = o.textEn;
@@ -120,41 +134,101 @@ function QuickEditForm({
     <Card className="p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-sm font-semibold">Quick edit</p>
-        <div className="flex items-center gap-2">
-          {imageUrl && (
-            <button type="button" onClick={() => setImageUrl(null)} className="flex items-center gap-1 text-xs font-medium text-wrong-fg hover:underline">
-              <X className="size-3.5" /> Remove image
-            </button>
-          )}
-          <ImageInsertButton
-            uploading={imageUploading}
-            onInsert={async (file) => {
-              setImageUploading(true);
-              try {
-                const { url } = await uploadQuestionImageWithDimensions(file);
-                setImageUrl(url);
-              } catch {
-                setError("Image upload failed. Try again.");
-              } finally {
-                setImageUploading(false);
-              }
-            }}
-          />
-        </div>
+        {imageUrl && (
+          <button type="button" onClick={() => setImageUrl(null)} className="flex items-center gap-1 text-xs font-medium text-wrong-fg hover:underline">
+            <X className="size-3.5" /> Remove legacy attachment
+          </button>
+        )}
       </div>
 
-      {imageUrl && <img src={imageUrl} alt="" className="mb-3 max-h-48 rounded-lg border border-border" />}
+      {imageUrl && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imageUrl} alt="Legacy question attachment" className="size-9 rounded-md border border-border object-cover" />
+          Legacy attachment from before inline images - paste or insert a new image into the text below instead.
+        </div>
+      )}
 
       {error && <Card className="mb-3 border-wrong/30 bg-wrong/5 p-2.5 text-sm text-wrong-fg">{error}</Card>}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="mb-1 text-xs font-semibold text-muted-foreground">English</p>
-          <Textarea className="min-h-20" value={questionEn} onChange={(e) => setQuestionEn(e.target.value)} />
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs font-semibold text-muted-foreground">English</p>
+            <ImageInsertButton
+              uploading={imageUploading}
+              onInsert={async (file) => {
+                setImageUploading(true);
+                try {
+                  const { url, width, height } = await uploadQuestionImageWithDimensions(file);
+                  insertIntoQuestionBoth(url, width && height ? { width, height } : undefined);
+                } catch {
+                  setError("Image upload failed. Try again.");
+                } finally {
+                  setImageUploading(false);
+                }
+              }}
+            />
+          </div>
+          <TextareaWithInlinePreview
+            className="min-h-20"
+            text={questionEn}
+            onChange={(e) => setQuestionEn(e.target.value)}
+            onSelect={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
+            onClick={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
+            onKeyUp={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
+            onPaste={(e) => {
+              const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+              const imageFile = imageItem?.getAsFile();
+              if (!imageFile) return;
+              e.preventDefault();
+              enCursorRef.current = e.currentTarget.selectionStart;
+              setImageUploading(true);
+              uploadQuestionImageWithDimensions(imageFile)
+                .then(({ url, width, height }) => insertIntoQuestionBoth(url, width && height ? { width, height } : undefined))
+                .catch(() => setError("Image paste failed. Try again."))
+                .finally(() => setImageUploading(false));
+            }}
+          />
         </div>
         <div>
-          <p className="mb-1 text-xs font-semibold text-muted-foreground">नेपाली</p>
-          <Textarea className="min-h-20 lang-ne" value={questionNe} onChange={(e) => setQuestionNe(e.target.value)} />
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs font-semibold text-muted-foreground">नेपाली</p>
+            <ImageInsertButton
+              uploading={imageUploading}
+              onInsert={async (file) => {
+                setImageUploading(true);
+                try {
+                  const { url, width, height } = await uploadQuestionImageWithDimensions(file);
+                  insertIntoQuestionBoth(url, width && height ? { width, height } : undefined);
+                } catch {
+                  setError("Image upload failed. Try again.");
+                } finally {
+                  setImageUploading(false);
+                }
+              }}
+            />
+          </div>
+          <TextareaWithInlinePreview
+            className="min-h-20 lang-ne"
+            text={questionNe}
+            onChange={(e) => setQuestionNe(e.target.value)}
+            onSelect={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
+            onClick={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
+            onKeyUp={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
+            onPaste={(e) => {
+              const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+              const imageFile = imageItem?.getAsFile();
+              if (!imageFile) return;
+              e.preventDefault();
+              neCursorRef.current = e.currentTarget.selectionStart;
+              setImageUploading(true);
+              uploadQuestionImageWithDimensions(imageFile)
+                .then(({ url, width, height }) => insertIntoQuestionBoth(url, width && height ? { width, height } : undefined))
+                .catch(() => setError("Image paste failed. Try again."))
+                .finally(() => setImageUploading(false));
+            }}
+          />
         </div>
       </div>
 
@@ -194,12 +268,82 @@ function QuickEditForm({
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="mb-1 text-xs font-semibold text-muted-foreground">Explanation (English)</p>
-          <Textarea className="min-h-16" value={explanationEn} onChange={(e) => setExplanationEn(e.target.value)} />
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs font-semibold text-muted-foreground">Explanation (English)</p>
+            <ImageInsertButton
+              uploading={imageUploading}
+              onInsert={async (file) => {
+                setImageUploading(true);
+                try {
+                  const { url, width, height } = await uploadQuestionImageWithDimensions(file);
+                  insertIntoExplanationBoth(url, width && height ? { width, height } : undefined);
+                } catch {
+                  setError("Image upload failed. Try again.");
+                } finally {
+                  setImageUploading(false);
+                }
+              }}
+            />
+          </div>
+          <TextareaWithInlinePreview
+            className="min-h-16"
+            text={explanationEn}
+            onChange={(e) => setExplanationEn(e.target.value)}
+            onSelect={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+            onClick={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+            onKeyUp={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+            onPaste={(e) => {
+              const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+              const imageFile = imageItem?.getAsFile();
+              if (!imageFile) return;
+              e.preventDefault();
+              explEnCursorRef.current = e.currentTarget.selectionStart;
+              setImageUploading(true);
+              uploadQuestionImageWithDimensions(imageFile)
+                .then(({ url, width, height }) => insertIntoExplanationBoth(url, width && height ? { width, height } : undefined))
+                .catch(() => setError("Image paste failed. Try again."))
+                .finally(() => setImageUploading(false));
+            }}
+          />
         </div>
         <div>
-          <p className="mb-1 text-xs font-semibold text-muted-foreground">Explanation (नेपाली)</p>
-          <Textarea className="min-h-16 lang-ne" value={explanationNe} onChange={(e) => setExplanationNe(e.target.value)} />
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs font-semibold text-muted-foreground">Explanation (नेपाली)</p>
+            <ImageInsertButton
+              uploading={imageUploading}
+              onInsert={async (file) => {
+                setImageUploading(true);
+                try {
+                  const { url, width, height } = await uploadQuestionImageWithDimensions(file);
+                  insertIntoExplanationBoth(url, width && height ? { width, height } : undefined);
+                } catch {
+                  setError("Image upload failed. Try again.");
+                } finally {
+                  setImageUploading(false);
+                }
+              }}
+            />
+          </div>
+          <TextareaWithInlinePreview
+            className="min-h-16 lang-ne"
+            text={explanationNe}
+            onChange={(e) => setExplanationNe(e.target.value)}
+            onSelect={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+            onClick={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+            onKeyUp={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+            onPaste={(e) => {
+              const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+              const imageFile = imageItem?.getAsFile();
+              if (!imageFile) return;
+              e.preventDefault();
+              explNeCursorRef.current = e.currentTarget.selectionStart;
+              setImageUploading(true);
+              uploadQuestionImageWithDimensions(imageFile)
+                .then(({ url, width, height }) => insertIntoExplanationBoth(url, width && height ? { width, height } : undefined))
+                .catch(() => setError("Image paste failed. Try again."))
+                .finally(() => setImageUploading(false));
+            }}
+          />
         </div>
       </div>
 
