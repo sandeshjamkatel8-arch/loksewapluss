@@ -1,11 +1,11 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, Loader2, X } from "lucide-react";
 import { insertTableTemplate } from "@/lib/table-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
-import { insertImageMarker } from "@/lib/parse-inline-images";
+import { insertImageMarker, splitInlineImages } from "@/lib/parse-inline-images";
 import { uploadQuestionImageWithDimensions } from "@/lib/upload-question-image";
 import { ImageInsertButton } from "@/components/admin/image-insert-button";
 import { SimilarQuestionsWarning } from "@/components/admin/similar-questions-warning";
@@ -24,6 +24,19 @@ import {
 } from "@/lib/queries/admin/taxonomy";
 import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useQuestionForEdit, useUpdateQuestion } from "@/lib/queries/admin/questions";
+
+function InlineImagePreviews({ text }: { text: string }) {
+  const images = useMemo(() => splitInlineImages(text).filter((s) => s.type === "image"), [text]);
+  if (images.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {images.map((img, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={i} src={img.value} alt="" className="h-16 w-auto rounded border border-border object-cover" />
+      ))}
+    </div>
+  );
+}
 
 const LABELS = ["A", "B", "C", "D"] as const;
 const TRUE_FALSE_OPTIONS = [
@@ -384,6 +397,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   setQuestionNe((v) => insertTableTemplate(v, buildTableQuestionText(table, "ne")));
                 }}
               />
+              <InlineImagePreviews text={questionNe} />
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between">
@@ -430,6 +444,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   setQuestionEn((v) => insertTableTemplate(v, buildTableQuestionText(table, "en")));
                 }}
               />
+              <InlineImagePreviews text={questionEn} />
               <SimilarQuestionsWarning text={questionEn} excludeId={id} />
             </div>
           </div>
@@ -665,6 +680,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                     .finally(() => setImageUploading(false));
                 }}
               />
+              <InlineImagePreviews text={explanationNe} />
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between">
@@ -704,6 +720,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                     .finally(() => setImageUploading(false));
                 }}
               />
+              <InlineImagePreviews text={explanationEn} />
             </div>
           </div>
         </Card>
