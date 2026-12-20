@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Radio, Trash2 } from "lucide-react";
+import { Clock, Loader2, Plus, Radio, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
 import { useAdminSets } from "@/lib/queries/admin/sets";
-import { useAdminRoomsList, useCreateRoom, useDeleteRoom } from "@/lib/queries/rooms";
+import { useAdminRoomsList, useCreateRoom, useDeleteRoom, useUpdateRoomScheduledAt } from "@/lib/queries/rooms";
+
+/** Formats an ISO timestamp for a <input type="datetime-local">, in the
+ *  browser's local timezone (the input ignores timezone offsets in its
+ *  value, so this has to match what the browser itself would produce). */
+function toDatetimeLocal(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   live: "danger",
@@ -27,6 +37,31 @@ export default function AdminRoomsPage() {
   const { data: rooms, isLoading } = useAdminRoomsList();
   const createRoom = useCreateRoom();
   const deleteRoom = useDeleteRoom();
+  const updateScheduledAt = useUpdateRoomScheduledAt();
+
+  const [rescheduling, setRescheduling] = useState<{ id: string; title: string; value: string } | null>(null);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
+
+  function openReschedule(e: React.MouseEvent, roomId: string, title: string, scheduledAt: string | null) {
+    e.preventDefault();
+    e.stopPropagation();
+    setRescheduleError(null);
+    setRescheduling({ id: roomId, title, value: toDatetimeLocal(scheduledAt) });
+  }
+
+  async function handleReschedule() {
+    if (!rescheduling) return;
+    setRescheduleError(null);
+    try {
+      await updateScheduledAt.mutateAsync({
+        roomId: rescheduling.id,
+        scheduledAt: rescheduling.value ? new Date(rescheduling.value).toISOString() : null,
+      });
+      setRescheduling(null);
+    } catch (e) {
+      setRescheduleError((e as Error).message);
+    }
+  }
 
   const [open, setOpen] = useState(false);
   const [titleEn, setTitleEn] = useState("");
@@ -249,6 +284,17 @@ export default function AdminRoomsPage() {
                 <Badge variant="outline" title="Runs on its own - no host needed">Autopilot</Badge>
               )}
               <Badge variant={statusVariant[r.status]} className="uppercase">{r.status}</Badge>
+              {r.status === "scheduled" && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={(e) => openReschedule(e, r.id, r.title_en, r.scheduled_at)}
+                  className="shrink-0"
+                  title="Change scheduled start time"
+                >
+                  <Clock className="size-4" /> Reschedule
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -262,6 +308,28 @@ export default function AdminRoomsPage() {
           </Link>
         ))}
       </div>
+
+      <Dialog open={!!rescheduling} onOpenChange={(v) => !v && setRescheduling(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reschedule &quot;{rescheduling?.title}&quot;</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {rescheduleError && <p className="text-sm text-wrong-fg">{rescheduleError}</p>}
+            <div>
+              <p className="mb-1.5 text-xs text-muted-foreground">Scheduled start (leave blank to unschedule)</p>
+              <Input
+                type="datetime-local"
+                value={rescheduling?.value ?? ""}
+                onChange={(e) => setRescheduling((r) => (r ? { ...r, value: e.target.value } : r))}
+              />
+            </div>
+            <Button className="w-full" onClick={handleReschedule} disabled={updateScheduledAt.isPending}>
+              {updateScheduledAt.isPending && <Loader2 className="size-4 animate-spin" />} Save new time
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 }

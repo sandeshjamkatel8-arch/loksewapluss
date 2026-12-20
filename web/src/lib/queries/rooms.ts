@@ -355,6 +355,24 @@ export function useCreateRoom() {
   });
 }
 
+export function useUpdateRoomScheduledAt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { roomId: string; scheduledAt: string | null }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("rooms")
+        .update({ scheduled_at: input.scheduledAt })
+        .eq("id", input.roomId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, input) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-rooms-list"] });
+      queryClient.invalidateQueries({ queryKey: ["room", input.roomId] });
+    },
+  });
+}
+
 export function useAdminRoomsList() {
   return useQuery({
     queryKey: ["admin-rooms-list"],
