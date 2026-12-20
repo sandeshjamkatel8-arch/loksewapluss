@@ -115,6 +115,59 @@ export function useRoomQuestions(setId: string | undefined) {
   });
 }
 
+// ---------- Room questions (ordered, public/student-safe) ----------
+//
+// Unlike useRoomQuestions above, this never touches question_options
+// (staff-only, carries is_correct) - it reads question_options_public
+// instead, same safe view the single-question useLiveQuestion helper
+// already used. Powers the self-paced room player, which needs every
+// question up front (not just whichever one the host currently has
+// open) so a student can move forward/back on their own.
+
+export type RoomQuestionPublicOption = { id: string; label: string; text_en: string; text_ne: string; sort_order: number };
+export type RoomQuestionPublic = {
+  id: string;
+  question_en: string;
+  question_ne: string;
+  explanation_en: string;
+  explanation_ne: string;
+  marks: number;
+  options: RoomQuestionPublicOption[];
+};
+
+export function useRoomQuestionsPublic(setId: string | undefined) {
+  return useQuery({
+    queryKey: ["room-questions-public", setId],
+    enabled: !!setId,
+    queryFn: async (): Promise<RoomQuestionPublic[]> => {
+      const supabase = createClient();
+      const { data: setQuestions, error } = await supabase
+        .from("set_questions")
+        .select("sort_order, questions(id, question_en, question_ne, marks, explanation_en, explanation_ne)")
+        .eq("set_id", setId!)
+        .order("sort_order");
+      if (error) throw error;
+
+      const questions = setQuestions.map((sq) => sq.questions as unknown as {
+        id: string; question_en: string; question_ne: string; marks: number; explanation_en: string; explanation_ne: string;
+      });
+      const ids = questions.map((q) => q.id);
+      const { data: options } = ids.length
+        ? await supabase
+            .from("question_options_public")
+            .select("id, question_id, label, text_en, text_ne, sort_order")
+            .in("question_id", ids)
+            .order("sort_order")
+        : { data: [] };
+
+      return questions.map((q) => ({
+        ...q,
+        options: (options ?? []).filter((o) => o.question_id === q.id),
+      }));
+    },
+  });
+}
+
 export function useUpdateRoomDuration() {
   const queryClient = useQueryClient();
   return useMutation({
