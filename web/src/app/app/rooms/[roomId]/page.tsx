@@ -136,10 +136,15 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
     } catch (err) {
       // Surfaced rather than silently swallowed - a failed submit
       // should never look like a dead button with no explanation.
+      // Supabase/Postgrest errors are plain objects (not `instanceof
+      // Error`), so pull `.message` off whatever shape came back
+      // instead of only handling real Error instances.
       console.error("submit_room_answer failed", err);
-      setSelectError(
-        err instanceof Error ? err.message : "Couldn't submit your answer. Please try again.",
-      );
+      const message =
+        (err && typeof err === "object" && "message" in err && typeof err.message === "string"
+          ? err.message
+          : undefined) ?? "Couldn't submit your answer. Please try again.";
+      setSelectError(message);
     }
   }
 
