@@ -1,8 +1,10 @@
 "use client";
 
 import { use, useEffect, useMemo, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, Loader2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { insertTableTemplate } from "@/lib/table-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
 import { insertImageMarker, splitInlineImages } from "@/lib/parse-inline-images";
@@ -15,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { MathText } from "@/components/quiz/math-text";
 import {
   useAdminCategories,
   useAdminLevels,
@@ -25,15 +28,29 @@ import {
 import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useQuestionForEdit, useUpdateQuestion } from "@/lib/queries/admin/questions";
 
-function InlineImagePreviews({ text }: { text: string }) {
-  const images = useMemo(() => splitInlineImages(text).filter((s) => s.type === "image"), [text]);
-  if (images.length === 0) return null;
+/** Textarea for editable question/explanation text that may contain inline
+ *  image markers. Images can't render inside a native <textarea>, so a
+ *  rendered preview (same order as the raw text - top, middle, or bottom,
+ *  wherever the marker sits) is shown directly beneath it inside the same
+ *  bordered box, instead of a thumbnail strip floating outside it. */
+function TextareaWithInlinePreview({
+  text,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Textarea>, "value"> & { text: string }) {
+  const hasImage = useMemo(() => splitInlineImages(text).some((s) => s.type === "image"), [text]);
   return (
-    <div className="mt-2 flex flex-wrap gap-2">
-      {images.map((img, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} src={img.value} alt="" className="h-16 w-auto rounded border border-border object-cover" />
-      ))}
+    <div className="overflow-hidden rounded-lg border border-input transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
+      <Textarea
+        {...props}
+        value={text}
+        className={cn("rounded-none border-0 focus-visible:border-0 focus-visible:ring-0", className)}
+      />
+      {hasImage && (
+        <div className="border-t border-input bg-muted/30 px-3.5 py-2.5 text-sm leading-relaxed">
+          <MathText text={text} />
+        </div>
+      )}
     </div>
   );
 }
@@ -370,10 +387,10 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   }}
                 />
               </div>
-              <Textarea
+              <TextareaWithInlinePreview
                 placeholder="प्रश्न यहाँ टाइप गर्नुहोस्..."
                 className="min-h-24 lang-ne"
-                value={questionNe}
+                text={questionNe}
                 onChange={(e) => setQuestionNe(e.target.value)}
                 onSelect={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
                 onClick={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
@@ -397,7 +414,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   setQuestionNe((v) => insertTableTemplate(v, buildTableQuestionText(table, "ne")));
                 }}
               />
-              <InlineImagePreviews text={questionNe} />
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between">
@@ -417,10 +433,10 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   }}
                 />
               </div>
-              <Textarea
+              <TextareaWithInlinePreview
                 placeholder="Type the question here..."
                 className="min-h-24"
-                value={questionEn}
+                text={questionEn}
                 onChange={(e) => setQuestionEn(e.target.value)}
                 onSelect={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
                 onClick={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
@@ -444,7 +460,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   setQuestionEn((v) => insertTableTemplate(v, buildTableQuestionText(table, "en")));
                 }}
               />
-              <InlineImagePreviews text={questionEn} />
               <SimilarQuestionsWarning text={questionEn} excludeId={id} />
             </div>
           </div>
@@ -659,10 +674,10 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   }}
                 />
               </div>
-              <Textarea
+              <TextareaWithInlinePreview
                 placeholder="स्पष्टीकरण..."
                 className="lang-ne"
-                value={explanationNe}
+                text={explanationNe}
                 onChange={(e) => setExplanationNe(e.target.value)}
                 onSelect={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
                 onClick={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
@@ -680,7 +695,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                     .finally(() => setImageUploading(false));
                 }}
               />
-              <InlineImagePreviews text={explanationNe} />
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between">
@@ -700,9 +714,9 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   }}
                 />
               </div>
-              <Textarea
+              <TextareaWithInlinePreview
                 placeholder="Explanation..."
-                value={explanationEn}
+                text={explanationEn}
                 onChange={(e) => setExplanationEn(e.target.value)}
                 onSelect={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
                 onClick={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
@@ -720,7 +734,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                     .finally(() => setImageUploading(false));
                 }}
               />
-              <InlineImagePreviews text={explanationEn} />
             </div>
           </div>
         </Card>
