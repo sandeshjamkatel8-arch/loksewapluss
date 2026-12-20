@@ -124,12 +124,6 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   return (
     <AdminShell title="Contest Control">
-      {room.autopilot && (
-        <p className="mb-4 rounded-lg border border-dashed border-secondary/40 bg-secondary/5 px-3 py-2 text-sm text-secondary-fg">
-          Autopilot is on for this contest - it goes live, shows each question, locks &amp; reveals, and advances on
-          its own. The buttons below still work if you want to step in, but nothing here needs a host watching it.
-        </p>
-      )}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-headline text-xl font-semibold">{room.title_en}</h2>
