@@ -590,8 +590,13 @@ export type AdminPreviewQuestion = {
   explanationNe: string | null;
   imageUrl: string | null;
   marks: number;
+  negativeMarks: number;
+  difficulty: "easy" | "medium" | "hard";
+  source: string | null;
+  topicIds: string[];
   correctText: string | null;
   correctNumeric: number | null;
+  numericTolerance: number;
   options: { id: string; label: string; textEn: string; textNe: string; isCorrect: boolean }[];
 };
 
@@ -618,12 +623,14 @@ export function useAdminPreviewSet(setId: string) {
       if (sqErr) throw sqErr;
 
       const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
-      const [{ data: options, error: optErr }, { data: answerKeys, error: keyErr }] = await Promise.all([
+      const [{ data: options, error: optErr }, { data: answerKeys, error: keyErr }, { data: topicLinks, error: topicErr }] = await Promise.all([
         supabase.from("question_options").select("*").in("question_id", questionIds).order("sort_order"),
         supabase.from("question_answer_key").select("*").in("question_id", questionIds),
+        supabase.from("question_topics").select("question_id, topic_id").in("question_id", questionIds),
       ]);
       if (optErr) throw optErr;
       if (keyErr) throw keyErr;
+      if (topicErr) throw topicErr;
 
       const questions: AdminPreviewQuestion[] = setQuestions.map((sq) => {
         const q = sq.questions as {
@@ -636,6 +643,9 @@ export function useAdminPreviewSet(setId: string) {
           explanation_ne: string | null;
           image_url: string | null;
           marks: number;
+          negative_marks: number;
+          difficulty: "easy" | "medium" | "hard";
+          source: string | null;
         };
         const key = answerKeys.find((k) => k.question_id === q.id);
         return {
@@ -648,8 +658,13 @@ export function useAdminPreviewSet(setId: string) {
           explanationNe: q.explanation_ne,
           imageUrl: q.image_url,
           marks: sq.marks_override ?? q.marks,
+          negativeMarks: q.negative_marks,
+          difficulty: q.difficulty,
+          source: q.source,
+          topicIds: topicLinks.filter((t) => t.question_id === q.id).map((t) => t.topic_id),
           correctText: key?.correct_text ?? null,
           correctNumeric: key?.correct_numeric ?? null,
+          numericTolerance: key?.numeric_tolerance ?? 0,
           options: options
             .filter((o) => o.question_id === q.id)
             .map((o) => ({ id: o.id, label: o.label, textEn: o.text_en, textNe: o.text_ne, isCorrect: o.is_correct })),

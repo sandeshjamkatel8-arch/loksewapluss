@@ -20,7 +20,8 @@ import {
 } from "@/lib/queries/rooms";
 import { useWhiteboardViewer } from "@/lib/queries/whiteboard";
 import { useCurrentProfile } from "@/lib/queries/profile";
-import { useT } from "@/lib/i18n/language-context";
+import { useT, type Language } from "@/lib/i18n/language-context";
+import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { cn } from "@/lib/utils";
 
 function useLiveQuestion(questionId: string | undefined) {
@@ -49,7 +50,8 @@ function useLiveQuestion(questionId: string | undefined) {
 
 export default function RoomPage({ params }: { params: Promise<{ roomId: string }> }) {
   const { roomId } = use(params);
-  const { language } = useT();
+  const { language: appLanguage } = useT();
+  const [language, setLanguage] = useState<Language>(appLanguage);
   const { user } = useCurrentProfile();
 
   const { data: room } = useRoom(roomId);
@@ -162,9 +164,12 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-paper">
           <p className="font-headline text-sm font-semibold sm:text-base">{room?.title_en ?? "Contest"}</p>
-          <Badge variant={room?.status === "live" ? "sindoor" : "outline"} className="uppercase">
-            {room?.status ?? "…"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <LanguageToggle value={language} onChange={setLanguage} />
+            <Badge variant={room?.status === "live" ? "sindoor" : "outline"} className="uppercase">
+              {room?.status ?? "…"}
+            </Badge>
+          </div>
         </div>
 
         {phase === "waiting" && (
@@ -194,16 +199,12 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
               <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
-            <p className="text-sm text-muted-foreground">
-              <MathText text={language === "ne" ? liveQuestion.question_en : liveQuestion.question_ne} />
-            </p>
             <div className="grid w-full gap-2.5 sm:grid-cols-2">
               {liveQuestion.options.map((opt) => (
                 <div key={opt.id} data-whiteboard-option={opt.label}>
                   <OMRBubble
                     letter={opt.label}
                     label={language === "ne" ? opt.text_ne : opt.text_en}
-                    sublabel={language === "ne" ? opt.text_en : opt.text_ne}
                     state={selectedOptionId === opt.id ? "selected" : "default"}
                     onClick={() => handleSelect(opt.id)}
                   />
@@ -229,9 +230,6 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
               <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
-            <p className="text-sm text-muted-foreground">
-              <MathText text={language === "ne" ? liveQuestion.question_en : liveQuestion.question_ne} />
-            </p>
             <div className="space-y-2.5">
               {liveQuestion.options.map((opt) => {
                 const isCorrect = latestEvent?.payload.correct_option_ids?.includes(opt.id);
@@ -241,7 +239,6 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                     key={opt.id}
                     letter={opt.label}
                     label={language === "ne" ? opt.text_ne : opt.text_en}
-                    sublabel={language === "ne" ? opt.text_en : opt.text_ne}
                     state={isCorrect ? "correct" : isMine ? "wrong" : "default"}
                   />
                 );
@@ -262,15 +259,6 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                     }
                   />
                 </p>
-                {liveQuestion.explanation_en &&
-                  liveQuestion.explanation_ne &&
-                  liveQuestion.explanation_en !== liveQuestion.explanation_ne && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      <MathText
-                        text={language === "ne" ? liveQuestion.explanation_en : liveQuestion.explanation_ne}
-                      />
-                    </p>
-                  )}
               </div>
             )}
             {submittedResult && (

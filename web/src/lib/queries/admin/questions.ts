@@ -318,6 +318,10 @@ export function useUpdateQuestion(questionId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
       queryClient.invalidateQueries({ queryKey: ["admin-question-edit", questionId] });
+      // Also used by the set play/preview page's inline editor, whose
+      // query key is ["admin-preview-set", setId] - no setId is known
+      // here, so match on the key's first segment instead.
+      queryClient.invalidateQueries({ queryKey: ["admin-preview-set"] });
     },
   });
 }
