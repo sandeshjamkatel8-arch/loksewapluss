@@ -95,7 +95,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   other: {
-    "google-adsense-account": "ca-pub-8665269312728517",
+    "google-adsense-account": "ca-pub-8586406901602903",
   },
   verification: {
     google: "m8LLdBll9eHXHx0OfPDkW1AZG3gr_U8SdbDZTODX5N4",

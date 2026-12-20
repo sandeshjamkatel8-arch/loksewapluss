@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
+import { AdSenseTag } from "@/components/public/adsense-tag";
 
 const NAV = [
   { href: "/categories", label: "Exams" },
@@ -75,6 +76,7 @@ export function PublicFooter() {
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
+      <AdSenseTag />
       <PublicHeader />
       {children}
       <PublicFooter />
