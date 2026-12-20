@@ -166,7 +166,10 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           <p className="font-headline text-sm font-semibold sm:text-base">{room?.title_en ?? "Contest"}</p>
           <div className="flex items-center gap-2">
             <LanguageToggle value={language} onChange={setLanguage} />
-            <Badge variant={room?.status === "live" ? "sindoor" : "outline"} className="uppercase">
+            <Badge
+              variant={room?.status === "live" ? "sindoor" : "outline"}
+              className={cn("uppercase", room?.status !== "live" && "border-paper/40 text-paper")}
+            >
               {room?.status ?? "…"}
             </Badge>
           </div>
