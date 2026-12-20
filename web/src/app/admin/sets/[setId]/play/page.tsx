@@ -68,6 +68,9 @@ export default function AdminPlaySetPage({ params }: { params: Promise<{ setId: 
               </div>
 
               <p className="text-base font-medium">{q.questionEn}</p>
+              {q.questionNe && q.questionNe !== q.questionEn && (
+                <p className="lang-ne mt-1 text-base font-medium text-muted-foreground">{q.questionNe}</p>
+              )}
               {q.imageUrl && <img src={q.imageUrl} alt="" className="mt-3 max-h-64 rounded-lg border border-border" />}
 
               {q.options.length > 0 && (
@@ -92,6 +95,9 @@ export default function AdminPlaySetPage({ params }: { params: Promise<{ setId: 
                       >
                         <span>
                           <span className="font-data font-semibold">{o.label}.</span> {o.textEn}
+                          {o.textNe && o.textNe !== o.textEn && (
+                            <span className="lang-ne block text-muted-foreground">{o.textNe}</span>
+                          )}
                         </span>
                         {showCorrect && <Check className="size-4 shrink-0 text-correct-fg" />}
                         {showWrongSelected && <X className="size-4 shrink-0 text-wrong-fg" />}
@@ -112,6 +118,9 @@ export default function AdminPlaySetPage({ params }: { params: Promise<{ setId: 
                 <Card className="mt-3 border-secondary/30 bg-secondary/5 p-3 text-sm text-muted-foreground">
                   <span className="font-medium text-foreground">Explanation: </span>
                   {q.explanationEn}
+                  {q.explanationNe && q.explanationNe !== q.explanationEn && (
+                    <p className="lang-ne mt-1">{q.explanationNe}</p>
+                  )}
                 </Card>
               )}
 

@@ -203,6 +203,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                   <OMRBubble
                     letter={opt.label}
                     label={language === "ne" ? opt.text_ne : opt.text_en}
+                    sublabel={language === "ne" ? opt.text_en : opt.text_ne}
                     state={selectedOptionId === opt.id ? "selected" : "default"}
                     onClick={() => handleSelect(opt.id)}
                   />
@@ -228,6 +229,9 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
               <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
+            <p className="text-sm text-muted-foreground">
+              <MathText text={language === "ne" ? liveQuestion.question_en : liveQuestion.question_ne} />
+            </p>
             <div className="space-y-2.5">
               {liveQuestion.options.map((opt) => {
                 const isCorrect = latestEvent?.payload.correct_option_ids?.includes(opt.id);
@@ -237,6 +241,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                     key={opt.id}
                     letter={opt.label}
                     label={language === "ne" ? opt.text_ne : opt.text_en}
+                    sublabel={language === "ne" ? opt.text_en : opt.text_ne}
                     state={isCorrect ? "correct" : isMine ? "wrong" : "default"}
                   />
                 );
@@ -257,6 +262,15 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                     }
                   />
                 </p>
+                {liveQuestion.explanation_en &&
+                  liveQuestion.explanation_ne &&
+                  liveQuestion.explanation_en !== liveQuestion.explanation_ne && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      <MathText
+                        text={language === "ne" ? liveQuestion.explanation_en : liveQuestion.explanation_ne}
+                      />
+                    </p>
+                  )}
               </div>
             )}
             {submittedResult && (
