@@ -2,6 +2,7 @@
 
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Loader2, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,14 @@ import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MathText } from "@/components/quiz/math-text";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { WinnerCelebration } from "@/components/rooms/winner-celebration";
+import { shownName } from "@/lib/anon-name";
 import {
   useJoinRoom,
   useRoom,
   useRoomParticipants,
   useRoomQuestionsPublic,
   useSubmitRoomAnswer,
+  type RoomParticipant,
 } from "@/lib/queries/rooms";
 import { useWhiteboardViewer } from "@/lib/queries/whiteboard";
 import { useCurrentProfile } from "@/lib/queries/profile";
@@ -34,7 +37,8 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const { roomId } = use(params);
   const { language: appLanguage } = useT();
   const [language, setLanguage] = useState<Language>(appLanguage);
-  const { user } = useCurrentProfile();
+  const { user, profile } = useCurrentProfile();
+  const queryClient = useQueryClient();
 
   const { data: room, isLoading: roomLoading } = useRoom(roomId);
   const joinRoom = useJoinRoom(roomId);
@@ -133,6 +137,28 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           correctOptionIds: r.correct_option_ids,
         }),
       );
+      // Patch my own row on the leaderboard the instant the RPC
+      // resolves, rather than waiting on the realtime broadcast + its
+      // own refetch round trip to reflect a score I already know.
+      if (user) {
+        const added = Math.max(r.points, 0);
+        queryClient.setQueryData<RoomParticipant[]>(["room-participants", roomId], (old) => {
+          const list = old ? [...old] : [];
+          const idx = list.findIndex((p) => p.user_id === user.id);
+          if (idx === -1) {
+            list.push({
+              room_id: roomId,
+              user_id: user.id,
+              score: added,
+              rank: null,
+              name: shownName(user.id, [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || "Aspirant"),
+            });
+          } else {
+            list[idx] = { ...list[idx], score: list[idx].score + added };
+          }
+          return list.sort((a, b) => b.score - a.score);
+        });
+      }
     } catch (err) {
       // Surfaced rather than silently swallowed - a failed submit
       // should never look like a dead button with no explanation.

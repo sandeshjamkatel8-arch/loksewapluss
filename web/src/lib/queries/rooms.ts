@@ -338,7 +338,27 @@ export function useRoomParticipants(roomId: string) {
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "room_participants", filter: `room_id=eq.${roomId}` },
-          () => queryClient.invalidateQueries({ queryKey }),
+          (payload) => {
+            // Patch the score/rank straight from the realtime payload
+            // first - instant, no extra round trip - then invalidate so
+            // a background refetch fills in the display name for any
+            // genuinely new participant and reconciles anything missed.
+            const row = (payload.new ?? payload.old) as
+              | { user_id: string; score: number; rank: number | null }
+              | undefined;
+            if (row) {
+              queryClient.setQueryData<RoomParticipant[]>(queryKey, (old) => {
+                if (!old) return old;
+                const idx = old.findIndex((p) => p.user_id === row.user_id);
+                const next =
+                  idx === -1
+                    ? [...old, { room_id: roomId, user_id: row.user_id, score: row.score, rank: row.rank, name: "Aspirant" }]
+                    : old.map((p, i) => (i === idx ? { ...p, score: row.score, rank: row.rank } : p));
+                return next.sort((a, b) => b.score - a.score);
+              });
+            }
+            queryClient.invalidateQueries({ queryKey });
+          },
         )
         .subscribe();
     });
