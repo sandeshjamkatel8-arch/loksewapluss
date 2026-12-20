@@ -23,7 +23,6 @@ import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { PlayStoreButton } from "@/components/landing/play-store-button";
 import { BrandMark } from "@/components/brand-mark";
-import { AdSenseTag } from "@/components/public/adsense-tag";
 
 const features = [
   {
@@ -109,7 +108,6 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-clip bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <AdSenseTag />
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6 sm:pb-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">

@@ -5,7 +5,6 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
-import { AdSenseTag } from "@/components/public/adsense-tag";
 
 export const metadata: Metadata = {
   title: "Loksewa Exam Categories - Free Practice Questions",
@@ -97,7 +96,6 @@ export default async function ExamsIndexPage() {
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <AdSenseTag />
       <header className="border-b border-border bg-paper/90 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
