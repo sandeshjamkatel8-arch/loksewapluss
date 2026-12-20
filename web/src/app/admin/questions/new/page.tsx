@@ -59,6 +59,20 @@ export default function NewQuestionPage() {
   const enCursorRef = useRef<number | null>(null);
   const explNeCursorRef = useRef<number | null>(null);
   const explEnCursorRef = useRef<number | null>(null);
+
+  // See the matching note in the edit page: a pasted/browsed image
+  // almost always illustrates both languages at once, so it lands in
+  // both textareas instead of requiring a second paste (which can
+  // silently fail if the browser only lets a pasted image be read
+  // once).
+  function insertIntoQuestionBoth(url: string, dims?: { width: number; height: number }) {
+    setQuestionNe((v) => insertImageMarker(v, neCursorRef.current ?? v.length, url, dims).text);
+    setQuestionEn((v) => insertImageMarker(v, enCursorRef.current ?? v.length, url, dims).text);
+  }
+  function insertIntoExplanationBoth(url: string, dims?: { width: number; height: number }) {
+    setExplanationNe((v) => insertImageMarker(v, explNeCursorRef.current ?? v.length, url, dims).text);
+    setExplanationEn((v) => insertImageMarker(v, explEnCursorRef.current ?? v.length, url, dims).text);
+  }
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
@@ -263,9 +277,7 @@ export default function NewQuestionPage() {
                     setImageUploading(true);
                     try {
                       const { url, width, height } = await uploadQuestionImageWithDimensions(file);
-                      const pos = neCursorRef.current ?? questionNe.length;
-                      const result = insertImageMarker(questionNe, pos, url, width && height ? { width, height } : undefined);
-                      setQuestionNe(result.text);
+                      insertIntoQuestionBoth(url, width && height ? { width, height } : undefined);
                     } catch {
                       setError("Image upload failed. Try again.");
                     } finally {
@@ -287,10 +299,10 @@ export default function NewQuestionPage() {
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
-                    const pos = e.currentTarget.selectionStart;
+                    neCursorRef.current = e.currentTarget.selectionStart;
                     setImageUploading(true);
                     uploadQuestionImageWithDimensions(imageFile)
-                      .then(({ url, width, height }) => setQuestionNe((v) => insertImageMarker(v, pos, url, width && height ? { width, height } : undefined).text))
+                      .then(({ url, width, height }) => insertIntoQuestionBoth(url, width && height ? { width, height } : undefined))
                       .catch(() => setError("Image paste failed. Try again."))
                       .finally(() => setImageUploading(false));
                     return;
@@ -311,9 +323,7 @@ export default function NewQuestionPage() {
                     setImageUploading(true);
                     try {
                       const { url, width, height } = await uploadQuestionImageWithDimensions(file);
-                      const pos = enCursorRef.current ?? questionEn.length;
-                      const result = insertImageMarker(questionEn, pos, url, width && height ? { width, height } : undefined);
-                      setQuestionEn(result.text);
+                      insertIntoQuestionBoth(url, width && height ? { width, height } : undefined);
                     } catch {
                       setError("Image upload failed. Try again.");
                     } finally {
@@ -335,10 +345,10 @@ export default function NewQuestionPage() {
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
-                    const pos = e.currentTarget.selectionStart;
+                    enCursorRef.current = e.currentTarget.selectionStart;
                     setImageUploading(true);
                     uploadQuestionImageWithDimensions(imageFile)
-                      .then(({ url, width, height }) => setQuestionEn((v) => insertImageMarker(v, pos, url, width && height ? { width, height } : undefined).text))
+                      .then(({ url, width, height }) => insertIntoQuestionBoth(url, width && height ? { width, height } : undefined))
                       .catch(() => setError("Image paste failed. Try again."))
                       .finally(() => setImageUploading(false));
                     return;
@@ -554,8 +564,7 @@ export default function NewQuestionPage() {
                     setImageUploading(true);
                     try {
                       const { url, width, height } = await uploadQuestionImageWithDimensions(file);
-                      const pos = explNeCursorRef.current ?? explanationNe.length;
-                      setExplanationNe(insertImageMarker(explanationNe, pos, url, width && height ? { width, height } : undefined).text);
+                      insertIntoExplanationBoth(url, width && height ? { width, height } : undefined);
                     } catch {
                       setError("Image upload failed. Try again.");
                     } finally {
@@ -577,10 +586,10 @@ export default function NewQuestionPage() {
                   const imageFile = imageItem?.getAsFile();
                   if (!imageFile) return;
                   e.preventDefault();
-                  const pos = e.currentTarget.selectionStart;
+                  explNeCursorRef.current = e.currentTarget.selectionStart;
                   setImageUploading(true);
                   uploadQuestionImageWithDimensions(imageFile)
-                    .then(({ url, width, height }) => setExplanationNe((v) => insertImageMarker(v, pos, url, width && height ? { width, height } : undefined).text))
+                    .then(({ url, width, height }) => insertIntoExplanationBoth(url, width && height ? { width, height } : undefined))
                     .catch(() => setError("Image paste failed. Try again."))
                     .finally(() => setImageUploading(false));
                 }}
@@ -595,8 +604,7 @@ export default function NewQuestionPage() {
                     setImageUploading(true);
                     try {
                       const { url, width, height } = await uploadQuestionImageWithDimensions(file);
-                      const pos = explEnCursorRef.current ?? explanationEn.length;
-                      setExplanationEn(insertImageMarker(explanationEn, pos, url, width && height ? { width, height } : undefined).text);
+                      insertIntoExplanationBoth(url, width && height ? { width, height } : undefined);
                     } catch {
                       setError("Image upload failed. Try again.");
                     } finally {
@@ -617,10 +625,10 @@ export default function NewQuestionPage() {
                   const imageFile = imageItem?.getAsFile();
                   if (!imageFile) return;
                   e.preventDefault();
-                  const pos = e.currentTarget.selectionStart;
+                  explEnCursorRef.current = e.currentTarget.selectionStart;
                   setImageUploading(true);
                   uploadQuestionImageWithDimensions(imageFile)
-                    .then(({ url, width, height }) => setExplanationEn((v) => insertImageMarker(v, pos, url, width && height ? { width, height } : undefined).text))
+                    .then(({ url, width, height }) => insertIntoExplanationBoth(url, width && height ? { width, height } : undefined))
                     .catch(() => setError("Image paste failed. Try again."))
                     .finally(() => setImageUploading(false));
                 }}
