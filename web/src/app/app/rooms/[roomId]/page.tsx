@@ -46,6 +46,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Map<string, AnsweredState>>(new Map());
+  const [selectError, setSelectError] = useState<string | null>(null);
   const startTimesRef = useRef<Map<string, number>>(new Map());
   const [now, setNow] = useState(() => Date.now());
   const whiteboardCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -116,6 +117,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
 
   async function handleSelect(optionId: string) {
     if (!currentQuestion || currentAnswer || currentTimedOut) return;
+    setSelectError(null);
     try {
       const result = await submitAnswer.mutateAsync({
         roomId,
@@ -131,9 +133,13 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           correctOptionIds: r.correct_option_ids,
         }),
       );
-    } catch {
-      // Room ended or some other race between the click and the
-      // request landing - leave it unanswered rather than show an error.
+    } catch (err) {
+      // Surfaced rather than silently swallowed - a failed submit
+      // should never look like a dead button with no explanation.
+      console.error("submit_room_answer failed", err);
+      setSelectError(
+        err instanceof Error ? err.message : "Couldn't submit your answer. Please try again.",
+      );
     }
   }
 
@@ -215,6 +221,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                     </div>
                   ))}
                 </div>
+                {selectError && <p className="text-sm text-wrong-fg">{selectError}</p>}
               </Card>
             )}
 
