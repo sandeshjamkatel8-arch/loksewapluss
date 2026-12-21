@@ -373,6 +373,35 @@ export function useRoomParticipants(roomId: string) {
   return query;
 }
 
+// ---------- Student: resume progress after a reload/reconnect ----------
+
+export type MyRoomAnswer = {
+  question_id: string;
+  selected_option_ids: string[];
+  is_correct: boolean;
+  marks_awarded: number;
+  correct_option_ids: string[];
+};
+
+/** Every question this student has already had graded in this room, with
+ *  its correct answer - never anything still unanswered. A refresh, a
+ *  dropped connection, or switching devices mid-contest used to wipe
+ *  all local progress and dump a student back on question 1 with no
+ *  memory of what they'd already answered - this is what lets the
+ *  player reconstruct exactly where they left off on mount instead. */
+export function useMyRoomAnswers(roomId: string) {
+  return useQuery({
+    queryKey: ["my-room-answers", roomId],
+    enabled: !!roomId,
+    queryFn: async (): Promise<MyRoomAnswer[]> => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("get_my_room_answers", { p_room_id: roomId });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 // ---------- Student: submit an answer ----------
 
 export function useSubmitRoomAnswer() {

@@ -14,6 +14,7 @@ import { WinnerCelebration } from "@/components/rooms/winner-celebration";
 import { shownName } from "@/lib/anon-name";
 import {
   useJoinRoom,
+  useMyRoomAnswers,
   useRoom,
   useRoomParticipants,
   useRoomQuestionsPublic,
@@ -46,10 +47,12 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const { data: questions, isLoading: questionsLoading } = useRoomQuestionsPublic(
     room?.status === "live" ? room.set_id : undefined,
   );
+  const { data: myAnswers, isLoading: myAnswersLoading } = useMyRoomAnswers(roomId);
   const submitAnswer = useSubmitRoomAnswer();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Map<string, AnsweredState>>(new Map());
+  const [hydrated, setHydrated] = useState(false);
   const [selectError, setSelectError] = useState<string | null>(null);
   const startTimesRef = useRef<Map<string, number>>(new Map());
   const [now, setNow] = useState(() => Date.now());
@@ -81,6 +84,35 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
     joinRoom.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
+
+  // Reconstruct exactly where this student left off, once, the first
+  // time both their graded answers and the question list are in - a
+  // refresh, a dropped connection, or switching devices mid-contest
+  // must never dump them back on question 1 having "lost" an already
+  // scored question. Same idea as useOrCreateAttempt's "resume at the
+  // first unanswered question" for solo Practice sets.
+  useEffect(() => {
+    if (hydrated || !myAnswers || !questions || questions.length === 0) return;
+    if (myAnswers.length > 0) {
+      setAnswers(
+        new Map(
+          myAnswers.map((a) => [
+            a.question_id,
+            {
+              selectedOptionId: a.selected_option_ids[0] ?? "",
+              isCorrect: a.is_correct,
+              points: a.marks_awarded,
+              correctOptionIds: a.correct_option_ids,
+            },
+          ]),
+        ),
+      );
+      const answeredIds = new Set(myAnswers.map((a) => a.question_id));
+      const firstUnanswered = questions.findIndex((q) => !answeredIds.has(q.id));
+      setCurrentIndex(firstUnanswered === -1 ? questions.length - 1 : firstUnanswered);
+    }
+    setHydrated(true);
+  }, [hydrated, myAnswers, questions]);
 
   const total = questions?.length ?? 0;
   const currentQuestion = questions?.[currentIndex];
@@ -203,7 +235,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           </div>
         </div>
 
-        {(roomLoading || (room?.status === "live" && questionsLoading)) && (
+        {(roomLoading || (room?.status === "live" && (questionsLoading || myAnswersLoading || !hydrated))) && (
           <Card className="flex flex-col items-center gap-3 p-10 text-center">
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Loading contest...</p>
@@ -217,7 +249,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           </Card>
         )}
 
-        {!roomLoading && room?.status === "live" && !questionsLoading && currentQuestion && (
+        {!roomLoading && room?.status === "live" && !questionsLoading && hydrated && currentQuestion && (
           <>
             <div className="flex items-center justify-between font-data text-xs text-muted-foreground">
               <span>

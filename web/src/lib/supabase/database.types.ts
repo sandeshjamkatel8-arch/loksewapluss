@@ -1164,6 +1164,16 @@ export type Database = {
         Args: { p_room_id: string; p_question_id: string; p_selected_option_ids: string[] };
         Returns: { is_correct: boolean; correct_option_ids: string[]; points: number };
       };
+      get_my_room_answers: {
+        Args: { p_room_id: string };
+        Returns: {
+          question_id: string;
+          selected_option_ids: string[];
+          is_correct: boolean;
+          marks_awarded: number;
+          correct_option_ids: string[];
+        }[];
+      };
       grade_subjective_answer: {
         Args: { p_answer_id: string; p_marks: number; p_feedback: string | null };
         Returns: { answer_id: string; marks_awarded: number; attempt_evaluated: boolean };
