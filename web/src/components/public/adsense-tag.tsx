@@ -4,7 +4,7 @@ export function AdSenseTag() {
   return (
     <script
       async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8586406901602903"
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5960068719385122"
       crossOrigin="anonymous"
     />
   );
