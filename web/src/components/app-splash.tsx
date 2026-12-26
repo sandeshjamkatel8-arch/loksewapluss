@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GraduationCap, Plus } from "lucide-react";
+import Image from "next/image";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
@@ -123,11 +123,8 @@ export function AppSplash() {
       />
 
       <div className="animate-splash-in relative flex flex-col items-center gap-6">
-        <div className="relative flex size-24 items-center justify-center rounded-[1.75rem] bg-white/[0.06] ring-1 ring-white/10">
-          <GraduationCap className="size-11 text-paper" strokeWidth={1.6} />
-          <span className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-flag">
-            <Plus className="size-4 text-ink" strokeWidth={3} />
-          </span>
+        <div className="relative size-24 overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
+          <Image src="/icon-512.png" alt="" fill sizes="96px" className="object-cover" priority />
         </div>
 
         <div className="flex flex-col items-center gap-1.5">
