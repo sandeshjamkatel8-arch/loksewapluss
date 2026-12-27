@@ -40,7 +40,7 @@ function Row({ label, right, onClick, disabled, disabledHint }: { label: string;
 export default function SettingsPage() {
   const router = useRouter();
   const { profile, user, isLoading, signOut, refreshProfile } = useCurrentProfile();
-  const { theme, setTheme, fontScale, setFontScale, readingMode, setReadingMode } = useTheme();
+  const { theme, setTheme, fontScale, setFontScale } = useTheme();
   const { uploadAvatar } = useUploadAvatar();
   const updateDailyReminder = useUpdateDailyReminder();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -284,28 +284,6 @@ export default function SettingsPage() {
               ),
             )}
           </div>
-        </div>
-        <div className="flex items-center justify-between px-4 py-3.5">
-          <div>
-            <span className="text-sm font-medium">Reading mode</span>
-            <p className="text-xs text-muted-foreground">
-              Warmer, serif styling for passages and long reading material. Independent of theme.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={readingMode}
-            onClick={() => setReadingMode(!readingMode)}
-            className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", readingMode ? "bg-ink" : "bg-muted")}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 size-5 rounded-full bg-paper shadow transition-transform",
-                readingMode ? "translate-x-[22px]" : "translate-x-0.5",
-              )}
-            />
-          </button>
         </div>
         <div className="flex items-center justify-between px-4 py-3.5">
           <div>

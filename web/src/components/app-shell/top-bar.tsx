@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { GlobalSearch } from "./global-search";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useTheme } from "@/lib/theme-context";
+import { cn } from "@/lib/utils";
 
 export function TopBar({ title }: { title?: string }) {
   const { profile, user } = useCurrentProfile();
+  const { readingMode, setReadingMode } = useTheme();
   const initial = (profile?.first_name || user?.email || "?").charAt(0).toUpperCase();
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
@@ -22,6 +26,18 @@ export function TopBar({ title }: { title?: string }) {
       </div>
       <div className="flex items-center gap-3">
         <GlobalSearch />
+        <button
+          type="button"
+          onClick={() => setReadingMode(!readingMode)}
+          aria-pressed={readingMode}
+          title="Reading mode - warmer, serif styling for long text, independent of theme"
+          className={cn(
+            "flex size-9 items-center justify-center rounded-full border border-border",
+            readingMode ? "bg-ink text-paper" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <BookOpen className="size-4" />
+        </button>
         <NotificationBell />
         <Link href="/app/settings" className="md:hidden" aria-label="Your profile">
           <Avatar className="size-9">
