@@ -11,7 +11,7 @@ export function PassageQuestionBlock({ parsed, langNe }: { parsed: ParsedPassage
       {parsed.intro && (
         <p className={cn("text-sm text-muted-foreground", langNe && "lang-ne")}><MathText text={parsed.intro} /></p>
       )}
-      <p className={cn("whitespace-pre-line rounded-lg bg-muted/50 p-3.5 text-sm font-normal leading-relaxed sm:p-4", langNe && "lang-ne")}>
+      <p className={cn("reading-content whitespace-pre-line rounded-lg bg-muted/50 p-3.5 text-sm font-normal leading-relaxed sm:p-4", langNe && "lang-ne")}>
         <MathText text={parsed.passage} />
       </p>
       <p className={cn("whitespace-pre-line text-lg font-semibold", langNe && "lang-ne")}><MathText text={parsed.question} /></p>

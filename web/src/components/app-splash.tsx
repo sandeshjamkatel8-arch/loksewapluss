@@ -121,15 +121,16 @@ export function AppSplash() {
 
   if (phase === "hidden") return null;
 
-  // On native, the OS SplashScreen already showed navy + the launcher
-  // icon before the WebView even started - this just holds that same
-  // blank navy in place until the page is ready, so the handoff reads
-  // as one continuous screen instead of a second splash popping in on
-  // top of the first.
+  // On native, the OS SplashScreen already showed the splash color +
+  // the launcher icon before the WebView even started - this just
+  // holds that same blank backdrop in place until the page is ready,
+  // so the handoff reads as one continuous screen instead of a second
+  // splash popping in on top of the first. #00040f matches the new
+  // icon set's own splash background exactly (see colors.xml).
   if (isNative) {
     return (
       <div
-        className={`fixed inset-0 z-[100] bg-ink transition-opacity duration-[450ms] ease-out ${
+        className={`fixed inset-0 z-[100] bg-[#00040f] transition-opacity duration-[450ms] ease-out ${
           phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
         aria-hidden="true"
@@ -139,15 +140,15 @@ export function AppSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-ink transition-opacity duration-[450ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#00040f] transition-opacity duration-[450ms] ease-out ${
         phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       aria-hidden="true"
     >
-      {/* Soft single-hue glow behind the icon, not a multicolor
-          gradient - same navy family as the background itself. */}
+      {/* Soft glow behind the icon in the new logo's own blue, not the
+          old navy brand ink. */}
       <div
-        className="pointer-events-none absolute size-[32rem] rounded-full bg-secondary/25 blur-[90px]"
+        className="pointer-events-none absolute size-[32rem] rounded-full bg-[#0068fd]/25 blur-[90px]"
         aria-hidden
       />
 

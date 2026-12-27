@@ -3,11 +3,10 @@
     <color name="colorPrimary">#0b1220</color>
     <color name="colorPrimaryDark">#0b1220</color>
     <color name="colorAccent">#1a365d</color>
-    <!-- Matches the "ink" brand color token from globals.css exactly
-         (the navy used by the animated AppSplash's background), not
-         the darker "background" dark-mode token, so the OS-level
-         launch splash and the animated one handed off to right after
-         don't visibly shift color, reading as one continuous screen
-         instead of two. -->
-    <color name="splash_background">#101b2d</color>
+    <!-- Matches the new logo's own splash background exactly (the
+         glossy-blue icon set's spec: splash background #00040F), and
+         AppSplash's native-path background in app-splash.tsx, so the
+         OS-level launch splash and the handoff after it don't visibly
+         shift color, reading as one continuous screen instead of two. -->
+    <color name="splash_background">#00040f</color>
 </resources>

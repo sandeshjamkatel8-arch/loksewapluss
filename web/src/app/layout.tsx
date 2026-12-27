@@ -16,11 +16,11 @@ import { MobileWebAppBanner } from "@/components/mobile-web-app-banner";
 // all - see globals.css for why prefers-color-scheme is deliberately
 // not auto-applied.
 //
-// Also forces the very first paint's background to the same navy as
-// the animated splash (AppSplash, bg-ink #101b2d) whenever that splash
-// is about to show, otherwise there's a brief but visible flash of
-// the default light background between the native Android launch
-// screen (already navy) and AppSplash actually mounting client-side,
+// Also forces the very first paint's background to the same splash
+// color as AppSplash (#00040f) whenever that splash is about to show,
+// otherwise there's a brief but visible flash of the default light
+// background between the native Android launch screen (already that
+// color) and AppSplash actually mounting client-side,
 // which reads as the loading screen stuttering/restarting rather than
 // one continuous screen. Only forced on this cold-start path (guarded
 // by the same sessionStorage flag AppSplash itself checks) so normal
@@ -39,7 +39,7 @@ const themeInitScript = `
     if (scale === "large") document.documentElement.style.fontSize = "112.5%";
     if (scale === "xlarge") document.documentElement.style.fontSize = "125%";
     if (!window.sessionStorage.getItem("loksewaplus:splash-shown")) {
-      document.documentElement.style.background = "#101b2d";
+      document.documentElement.style.background = "#00040f";
     }
   } catch (e) {}
 })();
@@ -183,7 +183,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#101b2d",
+  themeColor: "#0061fd",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

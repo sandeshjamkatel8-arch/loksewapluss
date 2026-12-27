@@ -3,7 +3,11 @@
 :root {
   /* Brand tokens — see design/Screenshot 073837 (style guide) */
   --ink: #101b2d;
-  --paper: #f4f6f8;
+  /* A touch darker/grayer than before (was #f4f6f8) - the page
+     background and the white --surface cards sat too close in
+     lightness, so content "squares" barely stood out from the gutters
+     around them and the whole site read as flat/dull white. */
+  --paper: #e8ebf0;
   --surface: #ffffff;
   /* Brand/CTA color — was a red ("sindoor"/vermillion) that clashed
      with the wrong-answer red used throughout quiz results; moved to
@@ -113,6 +117,25 @@
   --correct-fg: #0b7550;
   --wrong-fg: #c8102e;
   --secondary-fg: #1a365d;
+}
+
+/*
+ * Reading mode: independent of theme (light/dark), an e-reader-style
+ * treatment (serif font, warm paper tone, wider line height) for long
+ * text content - passages, study material/document viewers. Toggled
+ * from Settings (admin + client both), not tied to dark mode at all;
+ * data-theme can be either light or dark while this is on.
+ */
+[data-reading="true"] .reading-content {
+  background-color: #f6efe0;
+  color: #2b2114;
+  font-family: Georgia, "Noto Serif", serif;
+  line-height: 1.9;
+  letter-spacing: 0.01em;
+}
+[data-reading="true"][data-theme="dark"] .reading-content {
+  background-color: #2a2518;
+  color: #ecdfc3;
 }
 
 /*

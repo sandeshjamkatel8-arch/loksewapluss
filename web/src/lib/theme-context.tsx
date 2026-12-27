@@ -14,12 +14,19 @@ type ThemeContextValue = {
   setTheme: (t: ThemeChoice) => void;
   fontScale: FontScale;
   setFontScale: (f: FontScale) => void;
+  // Independent of theme (light/dark) - a warm, serif, wider-line-height
+  // treatment for long-text content (passages, study material/PDF
+  // viewers), the same idea as an e-reader's "reading mode". Combines
+  // with either theme rather than being a third theme choice.
+  readingMode: boolean;
+  setReadingMode: (v: boolean) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "loksewaplus:theme";
 const FONT_KEY = "loksewaplus:font-scale";
+const READING_KEY = "loksewaplus:reading-mode";
 
 function applyFontScale(scale: FontScale) {
   document.documentElement.style.fontSize = scale === "normal" ? "" : `${FONT_SCALE_PERCENT[scale]}%`;
@@ -35,9 +42,14 @@ function applyTheme(theme: ThemeChoice) {
   }
 }
 
+function applyReadingMode(on: boolean) {
+  document.documentElement.dataset.reading = on ? "true" : "false";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeChoice>("light");
   const [fontScale, setFontScaleState] = useState<FontScale>("normal");
+  const [readingMode, setReadingModeState] = useState(false);
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY) as ThemeChoice | null;
@@ -47,6 +59,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     const storedScale = window.localStorage.getItem(FONT_KEY) as FontScale | null;
     if (storedScale && storedScale in FONT_SCALE_PERCENT) setFontScaleState(storedScale);
+
+    const storedReading = window.localStorage.getItem(READING_KEY) === "true";
+    setReadingModeState(storedReading);
+    applyReadingMode(storedReading);
 
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
@@ -70,8 +86,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyFontScale(f);
   }, []);
 
+  const setReadingMode = useCallback((v: boolean) => {
+    setReadingModeState(v);
+    window.localStorage.setItem(READING_KEY, String(v));
+    applyReadingMode(v);
+  }, []);
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, fontScale, setFontScale }}>{children}</ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, setTheme, fontScale, setFontScale, readingMode, setReadingMode }}>
+      {children}
+    </ThemeContext.Provider>
   );
 }
 

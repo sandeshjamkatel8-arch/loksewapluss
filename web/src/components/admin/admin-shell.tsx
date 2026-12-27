@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, HelpCircle, LogOut, Menu, Plus } from "lucide-react";
+import { Bell, BookOpen, HelpCircle, LogOut, Menu, Plus } from "lucide-react";
 import { adminNav } from "./admin-nav-items";
 import { AdminSearch } from "./admin-search";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useTheme } from "@/lib/theme-context";
 import { roleLabel } from "@/lib/role-labels";
 import { AnnotationTool } from "./annotation-tool";
 
@@ -89,6 +90,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
   const pathname = usePathname();
   const router = useRouter();
   const { profile, user, signOut } = useCurrentProfile();
+  const { readingMode, setReadingMode } = useTheme();
   const [navOpen, setNavOpen] = useState(false);
   const s = (key: keyof typeof ADMIN_SHELL_STRINGS) => ADMIN_SHELL_STRINGS[key];
   const initial = (profile?.first_name || user?.email || "A").charAt(0).toUpperCase();
@@ -147,6 +149,18 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
           <AdminSearch />
           <h1 className="font-headline text-lg font-semibold text-foreground lg:hidden">{title}</h1>
           <div className="ml-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setReadingMode(!readingMode)}
+              aria-pressed={readingMode}
+              title="Reading mode - warmer, serif styling for long text, independent of theme"
+              className={cn(
+                "flex size-9 items-center justify-center rounded-full border border-border",
+                readingMode ? "bg-ink text-paper" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <BookOpen className="size-4" />
+            </button>
             <AnnotationTool />
             <button
               type="button"

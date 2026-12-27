@@ -1,0 +1,21 @@
+LOKSEWA PLUS ICON SET (glossy blue)
+Colors: blue gradient #1CC6FF -> #0068FD -> #0040EE, rim #55E6FF, mark #FBFEFF, splash background #00040F
+
+--- WEBSITE (HTML / React / Vite): put files in /public, add to <head> ---
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0061FD">
+
+--- NEXT.JS (App Router): copy into /app ---
+favicon.ico -> app/favicon.ico | icon.svg -> app/icon.svg | apple-touch-icon.png -> app/apple-icon.png
+site.webmanifest + android-chrome + maskable PNGs -> public/
+
+--- MOBILE APP (Expo) ---
+icon: app-icon-1024.png | splash image: splash-icon.png, backgroundColor "#00040F"
+(splash-screen-1242x2688.png = ready-made full splash screen with the glow)
+
+Favicons are cached hard: test in a private window after deploying.
