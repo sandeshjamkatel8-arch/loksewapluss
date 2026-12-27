@@ -305,7 +305,7 @@ export default function DashboardPage() {
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+              <Card className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
                 <Icon className={`size-8 shrink-0 ${tileAccent(href)}`} strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">{label}</span>
               </Card>
@@ -313,14 +313,14 @@ export default function DashboardPage() {
           ))}
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+              <Card className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
                 <HelpCircle className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">Daily quiz</span>
               </Card>
             </Link>
           ) : (
             <Card
-              className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center opacity-50"
+              className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center opacity-50"
               title="No daily quiz has been published yet"
             >
               <HelpCircle className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
