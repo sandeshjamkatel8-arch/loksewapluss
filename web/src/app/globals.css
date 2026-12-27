@@ -55,23 +55,26 @@
    brand accents (now sindoor blue, flag gold) but grounds every
    neutral in true near-black gray instead. */
 [data-theme="dark"] {
-  --background: #121316;
+  /* Lightened across the board (was #121316 background / #1c1d21
+     surface) — read as too dim/hard to read site-wide. Same neutral
+     charcoal family, just a few steps brighter. */
+  --background: #1b1c20;
   --foreground: #eef0f2;
-  --surface: #1c1d21;
-  --card: #1c1d21;
+  --surface: #26272b;
+  --card: #26272b;
   --card-foreground: #eef0f2;
   --primary: #eef0f2;
-  --primary-foreground: #121316;
+  --primary-foreground: #1b1c20;
   /* Lighter than the light-theme navy (--sindoor) for contrast against
      the dark background, same way the old red was lightened here. */
   --secondary: #4a6fa5;
   --secondary-foreground: #ffffff;
-  --muted: #26272c;
-  --muted-foreground: #a3a6ad;
+  --muted: #2f3136;
+  --muted-foreground: #b0b3ba;
   --accent: #f0b429;
-  --accent-foreground: #121316;
-  --border: #2e3035;
-  --input: #2e3035;
+  --accent-foreground: #1b1c20;
+  --border: #383a40;
+  --input: #383a40;
   --ring: #eef0f2;
   --flag-fg: #f0b429;
   --correct-fg: #3fcf99;

@@ -14,7 +14,10 @@ const letterClasses: Record<OMRState, string> = {
 };
 
 const rowClasses: Record<OMRState, string> = {
-  default: "border-border hover:border-ink/40",
+  // bg-muted (a light bluish-gray in the light theme) instead of plain
+  // transparent-on-white — unselected options read as flat white cards
+  // otherwise, indistinguishable from the surrounding Card.
+  default: "border-border bg-muted/40 hover:border-ink/40 hover:bg-muted/70",
   selected: "border-ink/60 bg-ink/5",
   correct: "border-correct/50 bg-correct/10",
   wrong: "border-wrong/50 bg-wrong/10",
