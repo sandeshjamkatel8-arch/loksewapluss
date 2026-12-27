@@ -8,10 +8,9 @@
      lightness, so content "squares" barely stood out from the gutters
      around them and the whole site read as flat/dull white. */
   --paper: #e8ebf0;
-  /* Warm cream, not plain white - matches the card tone the user liked
-     and asked to use site-wide (sampled from a reading-mode screenshot:
-     #fff3d7, white multiplied with the reading-mode amber tint). */
-  --surface: #fff3d7;
+  /* Pale blue, not plain white - matches the site's brand blue
+     (#0068fd) instead of the yellow/cream that was tried and rejected. */
+  --surface: #eaf2ff;
   /* Brand/CTA color — was a red ("sindoor"/vermillion) that clashed
      with the wrong-answer red used throughout quiz results; moved to
      navy blue (from the user's chosen Stitch palette) so red reads
@@ -102,7 +101,7 @@
 [data-theme="light"] {
   --background: var(--paper);
   --foreground: var(--ink);
-  --surface: #fff3d7;
+  --surface: #eaf2ff;
   --card: var(--surface);
   --card-foreground: var(--ink);
   --primary: var(--ink);
