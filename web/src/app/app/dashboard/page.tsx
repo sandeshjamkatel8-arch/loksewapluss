@@ -323,7 +323,7 @@ export default function DashboardPage() {
             const Icon = categoryIcon(cat);
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <Card className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
                   <Icon className={`size-8 shrink-0 ${tileAccent(cat.id)}`} strokeWidth={1.5} />
                   <span className="text-sm font-medium leading-snug">{cat.name_en}</span>
                 </Card>

@@ -31,7 +31,7 @@ export default function ExamsPage() {
       </div>
 
       <Link href="/app/study-materials">
-        <Card className="flex items-center gap-4 border-dashed p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
+        <Card className="tile-card flex items-center gap-4 border-dashed p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
           <Library className="size-7 shrink-0 text-secondary-fg" strokeWidth={1.5} />
           <div className="min-w-0 flex-1">
             <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">
@@ -66,7 +66,7 @@ export default function ExamsPage() {
           const Icon = icons[cat.icon ?? ""] ?? Shield;
           return (
             <Link key={cat.id} href={`/app/${cat.slug}`}>
-              <Card className="flex items-center gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
+              <Card className="tile-card flex items-center gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
                 <Icon className="size-7 shrink-0 text-foreground" strokeWidth={1.5} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">{cat.name_en}</h3>

@@ -60,7 +60,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
       <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {levels?.map((level, i) => (
           <Link key={level.id} href={`/app/${category}/${level.slug}`}>
-            <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+            <Card className="tile-card group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
               <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
                 <Layers className="size-5" />
               </span>

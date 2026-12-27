@@ -89,7 +89,7 @@ export default function SubjectSelectionPage({
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
             return (
               <Link key={chapter.slug} href={`/app/${category}/${level}/${chapter.slug}`}>
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <Card className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                   <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
                     <Icon className="size-7" />
                   </span>
@@ -115,7 +115,7 @@ export default function SubjectSelectionPage({
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (
                 <Link key={subject.id} href={`/app/${category}/${level}/${subject.slug}`}>
-                  <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+                  <Card className="tile-card group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
                     <div className="flex items-start justify-between gap-2">
                       <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
                         <BookOpen className="size-5" />

@@ -57,7 +57,7 @@ export default function StudyMaterialsPage() {
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {materials?.map((m) => (
           <Link key={m.id} href={`/app/study-materials/${m.id}`}>
-            <Card className="flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <Card className="tile-card flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-start justify-between gap-2">
                 <Badge variant="outline">{m.category}</Badge>
                 {m.access === "premium" && (

@@ -109,7 +109,7 @@ export default function TopicSelectionPage({
         <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {topics.map((t, i) => (
             <Link key={t.id} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
-              <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+              <Card className="tile-card group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                   <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
                     <BookOpen className="size-5" />
@@ -152,7 +152,7 @@ export default function TopicSelectionPage({
                 <Link key={i} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
                   {/* Real syllabus text, not a UI label, Nepali stays
                       primary/large regardless of the site's EN/NE toggle. */}
-                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <Card className="tile-card flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div className="flex w-full items-start justify-between gap-2">
                       <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${tint}`}>
                         <Icon className="size-4" />

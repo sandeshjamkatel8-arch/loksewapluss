@@ -26,7 +26,7 @@ export function SetCard({ set }: { set: ExamSet }) {
   const isDownloaded = downloadedIds.has(set.id);
 
   return (
-    <Card className="flex flex-col gap-3 p-5">
+    <Card className="tile-card flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-2">
         <span className="flex size-8 items-center justify-center rounded-md bg-muted font-data text-xs font-semibold">
           {set.set_number ?? "-"}

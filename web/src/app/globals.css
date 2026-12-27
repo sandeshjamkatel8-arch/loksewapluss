@@ -8,9 +8,7 @@
      lightness, so content "squares" barely stood out from the gutters
      around them and the whole site read as flat/dull white. */
   --paper: #e8ebf0;
-  /* Pale blue, not plain white - matches the site's brand blue
-     (#0068fd) instead of the yellow/cream that was tried and rejected. */
-  --surface: #eaf2ff;
+  --surface: #ffffff;
   /* Brand/CTA color — was a red ("sindoor"/vermillion) that clashed
      with the wrong-answer red used throughout quiz results; moved to
      navy blue (from the user's chosen Stitch palette) so red reads
@@ -101,7 +99,7 @@
 [data-theme="light"] {
   --background: var(--paper);
   --foreground: var(--ink);
-  --surface: #eaf2ff;
+  --surface: #ffffff;
   --card: var(--surface);
   --card-foreground: var(--ink);
   --primary: var(--ink);
@@ -472,6 +470,25 @@ h3,
 
 .animate-answer-pop { animation: answer-pop 320ms ease-out; }
 .animate-answer-shake { animation: answer-shake 380ms ease-in-out; }
+
+/* Dark-navy "pick one" tile cards: Explore, Study Materials, and the
+   category > level > subject > topic > set drill-down chain only -
+   not a site-wide card restyle. Color is #101b2d, the existing --ink
+   brand token, sampled directly from the swatch the user asked for. */
+.tile-card {
+  --card: var(--ink);
+  --card-foreground: var(--paper);
+  --foreground: var(--paper);
+  --muted: rgba(255, 255, 255, 0.08);
+  --muted-foreground: rgba(232, 235, 240, 0.68);
+  --border: rgba(255, 255, 255, 0.14);
+  --secondary-fg: #8fb0e0;
+  /* Same lighter variants the dark theme uses for these - the plain
+     ones are tuned for a light card and go muddy on navy. */
+  --correct-fg: #3fcf99;
+  --flag-fg: #f0b429;
+  --wrong-fg: #ff7a8a;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-overlay, .anim-dialog, .anim-sheet-bottom, .anim-sheet-right,
