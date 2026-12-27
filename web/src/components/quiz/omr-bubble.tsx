@@ -7,7 +7,10 @@ export type OMRState = "default" | "selected" | "correct" | "wrong" | "disabled"
 
 const letterClasses: Record<OMRState, string> = {
   default: "border-border text-foreground bg-transparent",
-  selected: "border-ink bg-ink text-paper",
+  // Translucent paper ring/fill, not solid border-ink/bg-ink - the row
+  // itself is now solid ink when selected, so a same-color badge would
+  // have no visible edge against it.
+  selected: "border-paper/40 bg-paper/10 text-paper",
   correct: "border-correct bg-correct text-white",
   wrong: "border-wrong bg-wrong text-white",
   disabled: "border-border text-muted-foreground bg-transparent",
@@ -18,7 +21,10 @@ const rowClasses: Record<OMRState, string> = {
   // transparent-on-white — unselected options read as flat white cards
   // otherwise, indistinguishable from the surrounding Card.
   default: "border-border bg-muted/40 hover:border-ink/40 hover:bg-muted/70",
-  selected: "border-ink/60 bg-ink/5",
+  // Was bg-ink/5 - barely a tint, read as a faint shadow rather than a
+  // clear "this one's picked" state. Solid ink fill instead, inverted
+  // text like the letter badge already does.
+  selected: "border-ink bg-ink text-paper",
   correct: "border-correct/50 bg-correct/10",
   wrong: "border-wrong/50 bg-wrong/10",
   disabled: "border-border opacity-60",

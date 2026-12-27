@@ -23,7 +23,7 @@ export function DesktopSidebar() {
   const items = [...primaryNav, ...secondaryNav];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-6 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r-2 border-[#0068fd]/50 bg-card px-4 py-6 md:flex">
       <Link href="/app/dashboard" className="mb-8 flex items-center gap-2 px-2">
         <BrandMark />
         <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>

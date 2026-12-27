@@ -16,7 +16,7 @@ export function TopBar({ title }: { title?: string }) {
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-[#0068fd]/50 bg-card/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur sm:px-6">
       <div className="min-w-0">
         {title ? (
           <h1 className="truncate font-headline text-lg font-semibold sm:text-xl">{title}</h1>
