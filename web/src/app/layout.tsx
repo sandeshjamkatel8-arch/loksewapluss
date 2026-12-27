@@ -226,6 +226,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <ServiceWorkerRegister />
               <MobileWebAppBanner />
               {children}
+              {/* Always mounted; toggles via the data-reading attribute
+                  theme-context.tsx sets on <html>, see globals.css. */}
+              <div className="reading-mode-overlay" aria-hidden="true" />
             </LanguageProvider>
           </QueryClientProvider>
         </ThemeProvider>

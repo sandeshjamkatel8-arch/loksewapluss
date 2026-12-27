@@ -120,18 +120,27 @@
 }
 
 /*
- * Reading mode: independent of theme (light/dark) - a yellowish,
- * sepia-toned page background, the classic e-reader look. Toggled
- * from the top bar (client) / admin header, not a Settings checkbox,
- * and not tied to dark mode at all. Overrides the page/card/muted
- * backgrounds directly on <html> so it's visibly site-wide the moment
- * it's turned on, rather than only affecting one scoped block that a
- * visitor might not even be looking at.
+ * Reading mode: independent of theme (light/dark) - the same idea as
+ * a phone's built-in night-light/blue-light filter, a uniform
+ * yellow/amber tint over the ENTIRE screen (every element, icon,
+ * image - not just a couple of background CSS variables, which
+ * doesn't touch most of the UI and reads as "not really doing
+ * anything"). A fixed full-viewport overlay with mix-blend-mode:
+ * multiply achieves that same whole-screen-filter look. Toggled from
+ * the top bar (client) / admin header, not a Settings checkbox.
  */
-html[data-reading="true"] {
-  --background: #f6ecd2;
-  --card: #faf3dc;
-  --muted: #efe0b8;
+.reading-mode-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  background: #ffb300;
+  mix-blend-mode: multiply;
+  transition: opacity 200ms ease;
+}
+html[data-reading="true"] .reading-mode-overlay {
+  opacity: 0.16;
 }
 html[data-reading="true"] body {
   font-family: Georgia, "Noto Serif", serif;
