@@ -2,13 +2,21 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Capacitor } from "@capacitor/core";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
 
 // Long enough that the brand animation reads as intentional rather
 // than a flicker; short enough not to feel like a delay on its own.
+// Only applies on the web - on native the OS splash already played
+// this exact reveal (navy + the launcher icon) before the WebView
+// even started, so doing it again here read as two stacked splash
+// screens back to back. Native instead just holds a blank navy cover
+// (no icon, no animation) until ready, continuing the same frame the
+// OS handed off rather than re-opening with a second reveal.
 const MIN_VISIBLE_MS = 700;
+const MIN_VISIBLE_MS_NATIVE = 0;
 // Safety net so a slow/broken auth check can't hold the splash up
 // forever, it force-exits here regardless of readiness.
 const MAX_VISIBLE_MS = 4000;
@@ -51,6 +59,7 @@ export function AppSplash() {
   // it, which read as two stacked loading screens instead of one.
   const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("visible");
   const [minElapsed, setMinElapsed] = useState(false);
+  const [isNative, setIsNative] = useState(false);
   const startedRef = useRef(false);
   const { isLoading: authLoading } = useCurrentProfile();
 
@@ -60,6 +69,10 @@ export function AppSplash() {
     // only ever runs once per real mount.
     if (startedRef.current) return;
     startedRef.current = true;
+    // Decided here (useLayoutEffect, before first paint) rather than
+    // at render time, so there's no hydration mismatch between the
+    // server render and the client's native/web branch.
+    setIsNative(Capacitor.isNativePlatform());
     if (window.sessionStorage.getItem(SESSION_KEY)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: this is the pre-paint correction described above, not state synced from an external system.
       setPhase("hidden");
@@ -81,13 +94,13 @@ export function AppSplash() {
   // fixes it: each effect schedules only its own next step.
   useEffect(() => {
     if (phase !== "visible") return;
-    const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
+    const minTimer = setTimeout(() => setMinElapsed(true), isNative ? MIN_VISIBLE_MS_NATIVE : MIN_VISIBLE_MS);
     const maxTimer = setTimeout(() => setPhase("exiting"), MAX_VISIBLE_MS);
     return () => {
       clearTimeout(minTimer);
       clearTimeout(maxTimer);
     };
-  }, [phase]);
+  }, [phase, isNative]);
 
   useEffect(() => {
     if (phase === "visible" && minElapsed && !authLoading) setPhase("exiting");
@@ -107,6 +120,22 @@ export function AppSplash() {
   }, [phase]);
 
   if (phase === "hidden") return null;
+
+  // On native, the OS SplashScreen already showed navy + the launcher
+  // icon before the WebView even started - this just holds that same
+  // blank navy in place until the page is ready, so the handoff reads
+  // as one continuous screen instead of a second splash popping in on
+  // top of the first.
+  if (isNative) {
+    return (
+      <div
+        className={`fixed inset-0 z-[100] bg-ink transition-opacity duration-[450ms] ease-out ${
+          phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
+        aria-hidden="true"
+      />
+    );
+  }
 
   return (
     <div
