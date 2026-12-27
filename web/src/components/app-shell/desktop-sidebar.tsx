@@ -23,7 +23,7 @@ export function DesktopSidebar() {
   const items = [...primaryNav, ...secondaryNav];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r-2 border-[#0068fd]/50 bg-card px-4 py-6 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r-2 border-[#0068fd]/50 bg-ink px-4 py-6 text-paper md:flex">
       <Link href="/app/dashboard" className="mb-8 flex items-center gap-2 px-2">
         <BrandMark />
         <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
@@ -38,7 +38,7 @@ export function DesktopSidebar() {
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors",
-                active ? "bg-ink text-paper" : "text-foreground hover:bg-ink/8",
+                active ? "bg-white/10 text-paper" : "text-paper/70 hover:bg-white/5 hover:text-paper",
               )}
             >
               <Icon className="size-5" />
@@ -50,7 +50,7 @@ export function DesktopSidebar() {
 
       <Link
         href="/app/settings"
-        className="flex items-center gap-3 rounded-lg border border-border p-3"
+        className="flex items-center gap-3 rounded-lg border border-white/15 p-3 hover:bg-white/5"
       >
         <Avatar className="size-9">
           {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={displayName} />}
@@ -58,7 +58,7 @@ export function DesktopSidebar() {
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{displayName}</p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-xs text-paper/50">
             {profile ? `${profile.xp.toLocaleString()} XP` : " "}
           </p>
         </div>
