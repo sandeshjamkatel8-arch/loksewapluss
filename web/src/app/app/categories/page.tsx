@@ -1,17 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Landmark, FileLock2, GraduationCap, Library, Shield, Loader2 } from "lucide-react";
+import { ChevronRight, Library, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategories } from "@/lib/queries/taxonomy";
-
-const icons: Record<string, typeof Shield> = {
-  shield: Shield,
-  "grad-cap": GraduationCap,
-  bank: Landmark,
-  "file-lock": FileLock2,
-};
+import { categoryIcon, tileAccent } from "@/lib/category-icon";
 
 export default function ExamsPage() {
   const { t, language } = useT();
@@ -63,11 +57,11 @@ export default function ExamsPage() {
 
       <div className="stagger grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {categories?.map((cat) => {
-          const Icon = icons[cat.icon ?? ""] ?? Shield;
+          const Icon = categoryIcon(cat);
           return (
             <Link key={cat.id} href={`/app/${cat.slug}`}>
               <Card className="tile-card flex items-center gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
-                <Icon className="size-7 shrink-0 text-foreground" strokeWidth={1.5} />
+                <Icon className={`size-7 shrink-0 ${tileAccent(cat.id)}`} strokeWidth={1.5} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">{cat.name_en}</h3>
                   <p className="lang-ne text-sm text-muted-foreground">{cat.name_ne}</p>

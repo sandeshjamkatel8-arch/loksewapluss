@@ -38,7 +38,7 @@ export function DesktopSidebar() {
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors",
-                active ? "bg-ink text-paper" : "text-foreground hover:bg-muted",
+                active ? "bg-ink text-paper" : "text-foreground hover:bg-ink/8",
               )}
             >
               <Icon className="size-5" />

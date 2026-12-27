@@ -9,22 +9,14 @@ import {
   ScrollText,
   Keyboard,
   MessageCircleQuestion,
-  Building2,
-  ClipboardCheck,
-  Globe,
-  Sprout,
   ChevronRight,
   Bookmark,
-  FileLock2,
   Flame,
-  GraduationCap,
   HelpCircle,
-  Landmark,
   Loader2,
   Map,
   Newspaper,
   Radio,
-  Shield,
   Target,
   Trophy,
 } from "lucide-react";
@@ -32,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
+import { categoryIcon, tileAccent } from "@/lib/category-icon";
 
 // recharts is heavy; load it only once the dashboard has data to plot.
 const PerformanceChart = dynamic(
@@ -58,39 +51,6 @@ import {
   useRecentPerformance,
 } from "@/lib/queries/dashboard";
 import { formatStartsIn, formatScheduledTime } from "@/lib/format-starts-in";
-
-// Same lookup as /app/categories, kept in sync there - dashboard quick
-// actions show categories directly instead of a single "Exams" tile
-// that led to an intermediate listing page.
-const CATEGORY_ICONS: Record<string, typeof Shield> = {
-  shield: Shield,
-  "grad-cap": GraduationCap,
-  bank: Landmark,
-  "file-lock": FileLock2,
-};
-
-// Falls back to a slug hint so categories without an icon set in the CMS
-// don't all render as the same shield.
-function categoryIcon(cat: { icon: string | null; slug: string }) {
-  if (cat.icon && CATEGORY_ICONS[cat.icon] && cat.icon !== "shield") return CATEGORY_ICONS[cat.icon];
-  const slug = cat.slug.toLowerCase();
-  if (slug.includes("agri") || slug.includes("veter")) return Sprout;
-  if (slug.includes("current")) return Globe;
-  if (slug.includes("pretest") || slug.includes("test")) return ClipboardCheck;
-  if (slug.includes("sanstha") || slug.includes("sangathit")) return Building2;
-  if (slug.includes("loksewa")) return Landmark;
-  return CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
-}
-
-// A small, fixed rotation of the app's own brand accents (never a rainbow
-// gradient) so tiles read as distinct posts at a glance instead of a wall
-// of identical ink icons.
-const TILE_ACCENTS = ["text-secondary-fg", "text-correct-fg", "text-flag-fg", "text-foreground"];
-function tileAccent(key: string) {
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return TILE_ACCENTS[h % TILE_ACCENTS.length];
-}
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
